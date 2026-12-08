@@ -1,0 +1,84 @@
+# Site IA en santé sur le VPS (KVM 2, Ubuntu 24.04, Docker + Traefik).
+# Lancement : docker compose --env-file .env up -d   (depuis /opt/ia-en-sante)
+# Traefik tourne déjà sur le serveur (modèle Hostinger) : vérifier le nom de son réseau
+# et de son résolveur de certificats, puis les reporter dans .env (TRAEFIK_NETWORK, TRAEFIK_CERTRESOLVER).
+
+name: ia-en-sante
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: iaensante
+      POSTGRES_USER: iaensante
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant}
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U iaensante -d iaensante"]
+      interval: 10s
+      retries: 10
+    networks: [interne]
+
+  app:
+    image: ${APP_IMAGE:-ghcr.io/franckgithub37/ia-en-sante:latest}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://iaensante:${POSTGRES_PASSWORD}@db:5432/iaensante
+      MEDIA_DIR: /app/media
+    volumes:
+      - media:/app/media
+    networks: [interne, traefik]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${TRAEFIK_NETWORK:-traefik}
+      # Site principal
+      - traefik.http.routers.iaes.rule=Host(`${SITE_HOST:-ia-en-sante.fr}`)
+      - traefik.http.routers.iaes.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
+      - traefik.http.routers.iaes.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}
+      - traefik.http.services.iaes.loadbalancer.server.port=3000
+      - traefik.http.routers.iaes.middlewares=iaes-headers
+      - traefik.http.middlewares.iaes-headers.headers.stsSeconds=31536000
+      - traefik.http.middlewares.iaes-headers.headers.stsIncludeSubdomains=true
+      - traefik.http.middlewares.iaes-headers.headers.contentTypeNosniff=true
+      - traefik.http.middlewares.iaes-headers.headers.referrerPolicy=strict-origin-when-cross-origin
+      - traefik.http.middlewares.iaes-headers.headers.frameDeny=true
+      # Redirection permanente des autres adresses (www, .com) vers le site principal
+      - traefik.http.routers.iaes-alias.rule=Host(`www.${SITE_HOST:-ia-en-sante.fr}`) || Host(`${ALIAS_HOST:-ia-en-sante.com}`) || Host(`www.${ALIAS_HOST:-ia-en-sante.com}`)
+      - traefik.http.routers.iaes-alias.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
+      - traefik.http.routers.iaes-alias.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}
+      - traefik.http.routers.iaes-alias.middlewares=iaes-canon
+      - traefik.http.middlewares.iaes-canon.redirectregex.regex=^https?://[^/]+/(.*)
+      - traefik.http.middlewares.iaes-canon.redirectregex.replacement=https://${SITE_HOST:-ia-en-sante.fr}/$${1}
+      - traefik.http.middlewares.iaes-canon.redirectregex.permanent=true
+
+  # Sauvegarde quotidienne de la base et des médias, 14 jours gardés sur le serveur.
+  # Une copie hors serveur (vers le VPS n8n) est décrite dans le README.
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    depends_on: [db]
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+    volumes:
+      - ./backups:/backups
+      - media:/media:ro
+      - ./scripts/backup.sh:/backup.sh:ro
+    entrypoint: ["/bin/sh", "-c", "while true; do /bin/sh /backup.sh; sleep 86400; done"]
+    networks: [interne]
+
+volumes:
+  db:
+  media:
+
+networks:
+  interne:
+  traefik:
+    external: true
+    name: ${TRAEFIK_NETWORK:-traefik}

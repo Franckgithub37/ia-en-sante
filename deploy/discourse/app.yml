@@ -1,0 +1,62 @@
+## Forum Discourse auto-hébergé (gratuit) sur le même VPS, derrière Traefik.
+## À copier dans /var/discourse/containers/app.yml après le clonage de discourse_docker,
+## puis : cd /var/discourse && ./launcher rebuild app
+## Les valeurs entre <...> se remplacent à l'installation (rien de secret ici sauf le mot de passe SMTP).
+
+templates:
+  - "templates/postgres.template.yml"
+  - "templates/redis.template.yml"
+  - "templates/web.template.yml"
+  - "templates/web.ratelimited.template.yml"
+  # Pas de templates ssl / letsencrypt : Traefik gère le HTTPS.
+
+## Aucun port publié : Traefik joint le conteneur par le réseau Docker.
+docker_args: "--network=traefik"
+
+labels:
+  traefik.enable: "true"
+  traefik.docker.network: "traefik"
+  traefik.http.routers.forum.rule: "Host(`forum.ia-en-sante.fr`)"
+  traefik.http.routers.forum.entrypoints: "websecure"
+  traefik.http.routers.forum.tls.certresolver: "letsencrypt"
+  traefik.http.services.forum.loadbalancer.server.port: "80"
+
+params:
+  db_default_text_search_config: "pg_catalog.french"
+  ## KVM 2 : 8 Go de mémoire partagés avec le site. Valeurs prudentes.
+  db_shared_buffers: "512MB"
+
+env:
+  LC_ALL: fr_FR.UTF-8
+  LANG: fr_FR.UTF-8
+  LANGUAGE: fr_FR.UTF-8
+  DISCOURSE_DEFAULT_LOCALE: fr
+  UNICORN_WORKERS: 3
+  DISCOURSE_HOSTNAME: forum.ia-en-sante.fr
+  DISCOURSE_FORCE_HTTPS: true
+  DISCOURSE_DEVELOPER_EMAILS: "<adresse de l'administrateur du forum>"
+  DISCOURSE_SMTP_ADDRESS: "<serveur SMTP>"
+  DISCOURSE_SMTP_PORT: 587
+  DISCOURSE_SMTP_USER_NAME: "<utilisateur SMTP>"
+  DISCOURSE_SMTP_PASSWORD: "<mot de passe SMTP>"
+  DISCOURSE_SMTP_DOMAIN: ia-en-sante.fr
+  DISCOURSE_NOTIFICATION_EMAIL: forum@ia-en-sante.fr
+
+volumes:
+  - volume:
+      host: /var/discourse/shared/standalone
+      guest: /shared
+  - volume:
+      host: /var/discourse/shared/standalone/log/var-log
+      guest: /var/log
+
+hooks:
+  after_code:
+    - exec:
+        cd: $home/plugins
+        cmd:
+          - git clone https://github.com/discourse/docker_manager.git
+
+run:
+  - exec: echo "Début des commandes personnalisées"
+  - exec: echo "Fin des commandes personnalisées"
