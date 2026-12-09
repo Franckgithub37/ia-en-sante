@@ -28,6 +28,18 @@ export const Users: CollectionConfig = {
     update: ({ req: { user }, id }) => hasRole(user, 'admin') || (isStaff(user) && user?.id === id),
     delete: ({ req: { user } }) => hasRole(user, 'admin'),
   },
+  hooks: {
+    beforeChange: [
+      // Le tout premier compte créé (écran « Créer le premier utilisateur ») devient administrateur
+      async ({ data, operation, req }) => {
+        if (operation === 'create') {
+          const { totalDocs } = await req.payload.count({ collection: 'users', req, overrideAccess: true })
+          if (totalDocs === 0) data.roles = ['admin']
+        }
+        return data
+      },
+    ],
+  },
   fields: [
     { name: 'name', label: 'Nom affiché', type: 'text', required: true },
     {
