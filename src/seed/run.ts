@@ -1,6 +1,6 @@
 /**
  * Données de départ. Ne remplace jamais un contenu existant (recherche par slug).
- * Crée le premier administrateur à partir de SEED_ADMIN_EMAIL et SEED_ADMIN_PASSWORD.
+ * Crée le premier administrateur si SEED_ADMIN_EMAIL et SEED_ADMIN_PASSWORD sont fournis (sinon : écran de création sur /admin).
  * Appelé par `npm run seed` (développement) ou au démarrage du serveur si SEED_ON_INIT=true.
  */
 import fs from 'node:fs'
@@ -36,9 +36,13 @@ export async function seed(payload: Payload) {
   const password = process.env.SEED_ADMIN_PASSWORD
   const { totalDocs } = await payload.count({ collection: 'users' })
   if (totalDocs === 0) {
-    if (!email || !password) throw new Error('SEED_ADMIN_EMAIL et SEED_ADMIN_PASSWORD sont obligatoires pour créer le premier administrateur.')
-    await payload.create({ collection: 'users', data: { email, password, name: 'Administrateur', roles: ['admin'] } })
-    payload.logger.info(`Administrateur créé : ${email}`)
+    if (email && password) {
+      await payload.create({ collection: 'users', data: { email, password, name: 'Administrateur', roles: ['admin'] } })
+      payload.logger.info(`Administrateur créé : ${email}`)
+    } else {
+      // Sans identifiants : le premier administrateur se crée lui-même sur /admin (écran « Créer le premier utilisateur »)
+      payload.logger.warn('Aucun administrateur : à créer sur /admin dès la mise en ligne.')
+    }
   }
 
   // 2. Pages métier

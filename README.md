@@ -60,12 +60,11 @@ Secrets du dépôt, pour le déploiement automatique : `VPS_HOST`, `VPS_USER`, `
 ```sh
 mkdir -p /opt/ia-en-sante/scripts && cd /opt/ia-en-sante
 # copier deploy/docker-compose.yml, deploy/scripts/backup.sh et deploy/.env.example (renommé .env, droits 600)
-docker network ls                      # repérer le réseau de Traefik, le reporter dans TRAEFIK_NETWORK
 echo <jeton GitHub read:packages> | docker login ghcr.io -u Franckgithub37 --password-stdin
 docker compose --env-file .env up -d
 ```
 
-Au premier démarrage (`SEED_ON_INIT=true`), le site applique les migrations, crée l'administrateur et les contenus de départ. Repasser ensuite `SEED_ON_INIT=false` et effacer `SEED_ADMIN_PASSWORD` du fichier.
+Au premier démarrage (`SEED_ON_INIT=true`), le site applique les migrations et crée les contenus de départ. Sans `SEED_ADMIN_*`, ouvrir `/admin` dès la mise en ligne pour créer le premier administrateur (le premier arrivé le devient). Repasser ensuite `SEED_ON_INIT=false`.
 
 ### 3. Forum
 

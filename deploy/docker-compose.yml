@@ -1,7 +1,7 @@
 # Site IA en santé sur le VPS (KVM 2, Ubuntu 24.04, Docker + Traefik).
 # Lancement : docker compose --env-file .env up -d   (depuis /opt/ia-en-sante)
-# Traefik tourne déjà sur le serveur (modèle Hostinger) : vérifier le nom de son réseau
-# et de son résolveur de certificats, puis les reporter dans .env (TRAEFIK_NETWORK, TRAEFIK_CERTRESOLVER).
+# Traefik tourne déjà sur le serveur (modèle Hostinger, en mode réseau « host ») : il joint
+# les conteneurs par leur adresse sur le réseau du projet. Résolveur de certificats : letsencrypt.
 
 name: ia-en-sante
 
@@ -33,10 +33,10 @@ services:
       MEDIA_DIR: /app/media
     volumes:
       - media:/app/media
-    networks: [interne, traefik]
+    networks: [interne]
     labels:
       - traefik.enable=true
-      - traefik.docker.network=${TRAEFIK_NETWORK:-traefik}
+      - traefik.docker.network=ia-en-sante_interne
       # Site principal
       - traefik.http.routers.iaes.rule=Host(`${SITE_HOST:-ia-en-sante.fr}`)
       - traefik.http.routers.iaes.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
@@ -79,6 +79,3 @@ volumes:
 
 networks:
   interne:
-  traefik:
-    external: true
-    name: ${TRAEFIK_NETWORK:-traefik}

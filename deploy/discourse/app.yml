@@ -10,12 +10,10 @@ templates:
   - "templates/web.ratelimited.template.yml"
   # Pas de templates ssl / letsencrypt : Traefik gère le HTTPS.
 
-## Aucun port publié : Traefik joint le conteneur par le réseau Docker.
-docker_args: "--network=traefik"
+## Aucun port publié : Traefik (réseau host) joint le conteneur par son adresse sur le pont Docker.
 
 labels:
   traefik.enable: "true"
-  traefik.docker.network: "traefik"
   traefik.http.routers.forum.rule: "Host(`forum.ia-en-sante.fr`)"
   traefik.http.routers.forum.entrypoints: "websecure"
   traefik.http.routers.forum.tls.certresolver: "letsencrypt"
