@@ -35,9 +35,18 @@ export function Header({ loggedIn, professions }: { loggedIn: boolean; professio
               Mon compte
             </a>
           ) : (
-            <a className="btn b1 join" href="/rejoindre">
-              Rejoindre
-            </a>
+            <>
+              <a className="login" href="/connexion">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                  <circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" strokeWidth="2.2" />
+                  <path d="M4 21c1.2-4.2 4.3-6.2 8-6.2s6.8 2 8 6.2" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+                </svg>
+                <span>Connexion</span>
+              </a>
+              <a className="btn b1 join" href="/rejoindre">
+                Rejoindre
+              </a>
+            </>
           )}
           <button className="burger" id="burger" type="button" aria-expanded="false" aria-controls="menu">
             Menu<i aria-hidden="true" />
@@ -104,6 +113,9 @@ export function Header({ loggedIn, professions }: { loggedIn: boolean; professio
                 <a className="btn b1" href="/rejoindre">
                   Rejoindre gratuitement
                   <Arrow />
+                </a>
+                <a className="btn b2" href="/connexion">
+                  Se connecter
                 </a>
               </div>
             )}
