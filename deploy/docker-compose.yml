@@ -14,6 +14,7 @@ services:
     restart: "no"
     volumes:
       - secrets:/s
+      - media:/media
     command:
       - /bin/sh
       - -c
@@ -23,6 +24,7 @@ services:
           [ -s /s/$$n ] || head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > /s/$$n
         done
         chmod 444 /s/*
+        chown 1001:1001 /media
         echo "Secrets prêts"
 
   db:
