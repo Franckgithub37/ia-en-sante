@@ -668,3 +668,15 @@ a.st:hover,a.st:focus-visible{background:var(--ink);color:var(--bone);border-col
 .mside .cta .b2{color:var(--bone)}
 @media (max-width:560px){.login span{display:none}.login{min-height:44px;padding:0 4px}.login svg{width:26px;height:26px}}
 @media (min-width:1360px) and (max-width:1560px){.nav{gap:clamp(12px,1.1vw,18px)}.nav a{font-size:clamp(20px,1.55vw,24px)}.top{gap:14px}}
+
+/* encart réservé aux membres */
+.wall{position:relative;max-width:740px;padding:clamp(26px,3vw,40px);background:var(--ink);color:var(--bone);border-left:6px solid var(--ac)}
+.wall .wl-lock{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--ac);color:var(--acfg);margin-bottom:18px}
+.wall h2{font:900 clamp(32px,3.2vw,48px)/.95 var(--disp);text-transform:uppercase;margin-bottom:12px}
+.wall p{color:#D6DCE7;max-width:56ch}
+.wall ul{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.wall li{position:relative;padding-left:22px}
+.wall li::before{content:"";position:absolute;left:0;top:.62em;width:10px;height:3px;background:var(--ac)}
+.wl-acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.wall .b2{color:var(--bone)}
+.wall .wl-note{margin-top:16px;font-size:13.5px;color:#AEB8C9}

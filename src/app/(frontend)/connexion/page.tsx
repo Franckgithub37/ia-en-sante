@@ -10,7 +10,7 @@ export const metadata: Metadata = pageMeta({ title: 'Se connecter', path: '/conn
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ suite?: string }> }) {
   const { suite } = await searchParams
-  if (await getMember()) redirect(suite && suite.startsWith('/') ? suite : '/mon-compte')
+  if (await getMember()) redirect(suite && suite.startsWith('/') && !suite.startsWith('//') && !suite.startsWith('/\\') ? suite : '/mon-compte')
   return (
     <>
       <PageHead kicker="Membres" title="Se connecter" crumbs={[{ label: 'Se connecter' }]} />

@@ -43,7 +43,7 @@ export const Videos: CollectionConfig = {
     { name: 'durationMinutes', label: 'Durée (min)', type: 'number', admin: { position: 'sidebar' } },
     { name: 'professions', label: 'Métiers concernés', type: 'relationship', relationTo: 'professions', hasMany: true, admin: { position: 'sidebar' } },
     { name: 'comingSoon', label: 'Annoncée « Bientôt »', type: 'checkbox', defaultValue: true, admin: { position: 'sidebar' } },
-    { name: 'membersOnly', label: 'Réservée aux membres connectés', type: 'checkbox', admin: { position: 'sidebar' } },
+    { name: 'membersOnly', label: 'Réservée aux membres connectés', type: 'checkbox', defaultValue: true, admin: { position: 'sidebar' } },
     { name: 'order', label: 'Ordre d’affichage', type: 'number', defaultValue: 100, admin: { position: 'sidebar' } },
     { name: 'publishedAt', label: 'Date de mise en ligne', type: 'date', defaultValue: () => new Date().toISOString(), admin: { position: 'sidebar' } },
   ],

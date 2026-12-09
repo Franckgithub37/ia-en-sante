@@ -4,6 +4,7 @@ import React from 'react'
 import { SideJoin } from '../../../../components/site/Related'
 import { RichText } from '../../../../components/site/RichText'
 import { Arrow, Img, JsonLd, PageHead } from '../../../../components/site/ui'
+import { MembersWall } from '../../../../components/site/MembersWall'
 import { embedUrl, getMember } from '../../../../lib/member'
 import { getVideo, mediaSrc, siteUrl } from '../../../../lib/payload'
 import { breadcrumbLd, pageMeta } from '../../../../lib/seo'
@@ -49,10 +50,12 @@ export default async function VideoPage({ params }: { params: P }) {
         <div className="cols">
           <div>
             {locked ? (
-              <div className="empty">
-                Cette vidéo est réservée aux membres de la communauté (gratuit).{' '}
-                <a href={`/connexion?suite=/videos/${v.slug}`}>Se connecter</a> ou <a href="/rejoindre">rejoindre</a>.
-              </div>
+              <MembersWall
+                title="Regarder la vidéo"
+                text="Les vidéos d’astuces sont réservées aux membres de la communauté. L’inscription est gratuite."
+                items={['La démonstration pas à pas', 'Les consignes à copier', 'La transcription complète']}
+                next={`/videos/${v.slug}`}
+              />
             ) : ready ? (
               <div className="player">
                 {embed ? (

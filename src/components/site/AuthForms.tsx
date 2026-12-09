@@ -25,7 +25,7 @@ const translate = (m: string) => {
   return m
 }
 
-const safeNext = (n?: string | null) => (n && n.startsWith('/') && !n.startsWith('//') ? n : '/mon-compte')
+const safeNext = (n?: string | null) => (n && n.startsWith('/') && !n.startsWith('//') && !n.startsWith('/\\') ? n : '/mon-compte')
 
 export function SignupForm({ email, metier, next }: { email?: string; metier?: string; next?: string }) {
   const [msg, setMsg] = useState<{ ok?: boolean; text: string } | null>(null)

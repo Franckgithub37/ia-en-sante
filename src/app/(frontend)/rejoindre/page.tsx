@@ -16,7 +16,7 @@ type SP = Promise<{ email?: string; metier?: string; suite?: string }>
 
 export default async function JoinPage({ searchParams }: { searchParams: SP }) {
   const { email, metier, suite } = await searchParams
-  if (await getMember()) redirect(suite && suite.startsWith('/') ? suite : '/mon-compte')
+  if (await getMember()) redirect(suite && suite.startsWith('/') && !suite.startsWith('//') && !suite.startsWith('/\\') ? suite : '/mon-compte')
   return (
     <>
       <PageHead kicker="Rejoindre" title="Votre place est gratuite." em="Il ne manque que vous." crumbs={[{ label: 'Rejoindre' }]} />

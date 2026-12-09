@@ -1,5 +1,6 @@
 import * as migration_20261208_222108_initial from './20261208_222108_initial';
 import * as migration_20261209_012605_podcast_spotify from './20261209_012605_podcast_spotify';
+import * as migration_20261209_101803_videos_membres from './20261209_101803_videos_membres';
 
 export const migrations = [
   {
@@ -10,6 +11,11 @@ export const migrations = [
   {
     up: migration_20261209_012605_podcast_spotify.up,
     down: migration_20261209_012605_podcast_spotify.down,
-    name: '20261209_012605_podcast_spotify'
+    name: '20261209_012605_podcast_spotify',
+  },
+  {
+    up: migration_20261209_101803_videos_membres.up,
+    down: migration_20261209_101803_videos_membres.down,
+    name: '20261209_101803_videos_membres'
   },
 ];

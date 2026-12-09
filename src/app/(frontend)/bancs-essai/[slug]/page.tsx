@@ -1,10 +1,12 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import React from 'react'
+import { MembersWall } from '../../../../components/site/MembersWall'
 import { SideJoin } from '../../../../components/site/Related'
 import { RichText } from '../../../../components/site/RichText'
 import { Img, JsonLd, PageHead } from '../../../../components/site/ui'
 import { SCORE_CRITERIA, TOOL_CATEGORIES, labelOf } from '../../../../lib/constants'
+import { getMember } from '../../../../lib/member'
 import { frDate, getTool, mediaSrc, siteUrl } from '../../../../lib/payload'
 import { breadcrumbLd, pageMeta } from '../../../../lib/seo'
 
@@ -30,6 +32,8 @@ export default async function ToolPage({ params }: { params: P }) {
   if (!t) notFound()
   const logo = mediaSrc(t.logo, 'thumb')
   const scores = (t.scores ?? {}) as Record<string, number>
+  // Le test complet (grille détaillée, points forts, limites, verdict, captures) est réservé aux membres
+  const member = await getMember()
   return (
     <>
       {!t.isExample && (
@@ -74,6 +78,20 @@ export default async function ToolPage({ params }: { params: P }) {
       <article className="pbody">
         <div className="cols">
           <div>
+            {t.tasks && t.tasks.length > 0 && (
+              <section style={{ marginTop: 0, marginBottom: 36 }}>
+                <h2 className="h m" style={{ fontSize: 'clamp(30px,3vw,42px)' }}>
+                  Ce que nous avons testé
+                </h2>
+                <ul className="tests" style={{ maxWidth: 740 }}>
+                  {t.tasks.map((x, i) => (
+                    <li key={i}>{x.task}</li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            {member ? (
+              <>
             <div className="card static" style={{ maxWidth: 740, marginTop: 0 }}>
               <header>
                 <strong>La grille</strong>
@@ -87,18 +105,6 @@ export default async function ToolPage({ params }: { params: P }) {
                 </div>
               ))}
             </div>
-            {t.tasks && t.tasks.length > 0 && (
-              <section style={{ marginTop: 36 }}>
-                <h2 className="h m" style={{ fontSize: 'clamp(30px,3vw,42px)' }}>
-                  Ce que nous avons testé
-                </h2>
-                <ul className="tests" style={{ maxWidth: 740 }}>
-                  {t.tasks.map((x, i) => (
-                    <li key={i}>{x.task}</li>
-                  ))}
-                </ul>
-              </section>
-            )}
             {(t.strengths?.length || t.limits?.length) ? (
               <div className="procon">
                 {t.strengths?.length ? (
@@ -128,6 +134,15 @@ export default async function ToolPage({ params }: { params: P }) {
                   ) : null
                 })}
               </div>
+            )}
+              </>
+            ) : (
+              <MembersWall
+                title="Lire le test complet"
+                text="La grille détaillée, les points forts, les limites et notre verdict sont réservés aux membres de la communauté. L’inscription est gratuite."
+                items={['La note sur chacun des 5 critères', 'Points forts et limites constatés en conditions réelles', 'Le verdict des soignants testeurs, et les captures']}
+                next={`/bancs-essai/${t.slug}`}
+              />
             )}
             <section className="sources" aria-label="Transparence">
               <h2>Liens d’intérêt</h2>

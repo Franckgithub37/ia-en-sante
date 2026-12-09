@@ -4,6 +4,7 @@ import React from 'react'
 import { SideJoin } from '../../../../components/site/Related'
 import { RichText } from '../../../../components/site/RichText'
 import { Arrow, Img, JsonLd, PageHead } from '../../../../components/site/ui'
+import { MembersWall } from '../../../../components/site/MembersWall'
 import { embedUrl, getMember } from '../../../../lib/member'
 import { frDate, getMasterclass, mediaSrc, siteUrl } from '../../../../lib/payload'
 import { breadcrumbLd, pageMeta } from '../../../../lib/seo'
@@ -73,9 +74,13 @@ export default async function MasterclassPage({ params }: { params: P }) {
               )
             )}
             {past && m.replayUrl && !replay && (
-              <p className="empty" style={{ marginBottom: 28 }}>
-                Le replay est réservé aux membres (gratuit). <a href={`/connexion?suite=/masterclass/${m.slug}`}>Se connecter</a> ou <a href="/rejoindre">rejoindre</a>.
-              </p>
+              <div style={{ marginBottom: 32 }}>
+                <MembersWall
+                  title="Voir le replay"
+                  text="Les replays des masterclass sont réservés aux membres de la communauté. L’inscription est gratuite."
+                  next={`/masterclass/${m.slug}`}
+                />
+              </div>
             )}
             <RichText data={m.program} />
             {m.speakerName && (

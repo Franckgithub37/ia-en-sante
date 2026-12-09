@@ -9,7 +9,7 @@ docker exec -e DCS="$DISCOURSE_CONNECT_SECRET" -e RAILS_ENV=production -u discou
   bundle exec rails runner "
 SiteSetting.title = \"Forum IA en santé\"
 SiteSetting.default_locale = \"fr\"
-SiteSetting.login_required = false
+SiteSetting.login_required = true
 SiteSetting.discourse_connect_url = \"$SITE/forum/sso\"
 SiteSetting.discourse_connect_secret = ENV.fetch(\"DCS\")
 SiteSetting.enable_discourse_connect = true
