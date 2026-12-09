@@ -73,7 +73,7 @@ const list = <T>(collection: 'tools' | 'videos' | 'masterclasses' | 'episodes' |
 export const listTools = (where?: Where, limit = 100) => list<Tool>('tools', '-testedAt', limit, where)
 export const listVideos = (where?: Where, limit = 100) => list<Video>('videos', 'order', limit, where)
 export const listMasterclasses = (where?: Where, limit = 100) => list<Masterclass>('masterclasses', 'startsAt', limit, where)
-export const listEpisodes = (where?: Where, limit = 100) => list<Episode>('episodes', 'number', limit, where)
+export const listEpisodes = (where?: Where, limit = 100) => list<Episode>('episodes', '-number', limit, where)
 export const listProfessions = () => list<Profession>('professions', 'order', 100)
 
 /** Image d'un média Payload : choisit la taille adaptée. */

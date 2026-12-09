@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import React from 'react'
+import { PodcastArt } from '../../components/site/Podcast'
 import { Marquee, Wave } from '../../components/site/Marquee'
 import { Arrow, ArrowLeft, JsonLd, Kick, Split } from '../../components/site/ui'
 import { ARTICLE_CATEGORIES, PROFESSIONS, labelOf } from '../../lib/constants'
@@ -402,21 +403,22 @@ export default async function HomePage() {
       {/* 06 PODCAST */}
       <section className="sec pod t-white" id="podcast">
         <div className="two rev">
-          <div>
-            <figure className="ph rvi" data-par="26">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/img/podcast.jpg" alt="Une médecin en blouse parle dans un micro de studio, casque sur les oreilles" loading="lazy" width={1100} height={733} />
-              {episodes.every((e) => e.comingSoon) && <span className="soon">Premier épisode en préparation</span>}
-              <Wave />
-            </figure>
+          <div className="rv">
+            <PodcastArt />
           </div>
           <div>
             <Kick n="06">Podcast</Kick>
-            <Split text="L’IA au quotidien," em="racontée par ceux qui soignent." className="h m" />
+            <Split text="Santé et IA," em="l’innovation médicale décryptée." className="h m" />
             <p className="sub rv">
-              Un épisode, un soignant, un usage concret : ce qui marche, ce qui coince, ce qu’il referait autrement. À écouter entre deux visites.
+              Une annonce, un outil ou une notion d’IA en santé, expliqués aux soignants avec les sources. Des épisodes courts, à écouter ici entre deux consultations.
             </p>
             <ol className="eps">
+              {episodes.length === 0 && (
+                <li className="rv">
+                  <span className="n">01</span>
+                  <h3>Les épisodes arrivent depuis Spotify.</h3>
+                </li>
+              )}
               {episodes.map((e, i) => (
                 <li className="rv" key={e.id} style={{ ['--d' as string]: i }}>
                   <span className="n">{String(e.number).padStart(2, '0')}</span>
@@ -425,21 +427,23 @@ export default async function HomePage() {
                       {e.title}
                     </a>
                   </h3>
-                  <span className="st">{e.comingSoon ? 'À venir' : 'En ligne'}</span>
+                  <a className="st" href={`/podcast/${e.slug}`} aria-label={`Écouter : ${e.title}`}>
+                    ▶ Écouter
+                  </a>
                   <p>
-                    {e.audience}
-                    {e.guestName ? ` · avec ${e.guestName}` : ''}
+                    {frDate(e.publishedAt)}
+                    {e.durationMinutes ? ` · ${e.durationMinutes} min` : ''}
                   </p>
                 </li>
               ))}
             </ol>
             <div className="foot rv">
-              <a className="btn b3" href={episodes.some((e) => !e.comingSoon) ? '/podcast' : '/rejoindre'}>
-                {episodes.some((e) => !e.comingSoon) ? 'Écouter le podcast' : 'Être prévenu du premier épisode'}
+              <a className="btn b3" href="/podcast">
+                Écouter le podcast
                 <Arrow />
               </a>
               <p>
-                Envie d’aller plus loin ensuite ? <a href="#elliacare">Les formations Elliacare</a> prennent le relais.
+                Un podcast du Dr Lounes Bensid, radiologue et cofondateur d’Elliacare. <a href="#elliacare">Les formations Elliacare</a> prennent le relais.
               </p>
             </div>
           </div>

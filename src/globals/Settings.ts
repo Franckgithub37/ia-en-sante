@@ -49,6 +49,16 @@ export const Settings: GlobalConfig = {
         { name: 'url', label: 'Lien', type: 'text', defaultValue: 'https://www.elliacare.com' },
       ],
     },
+    {
+      name: 'podcast',
+      label: 'Podcast',
+      type: 'group',
+      fields: [
+        { name: 'title', label: 'Nom du podcast', type: 'text', defaultValue: 'Santé et IA, le podcast de l’innovation médicale' },
+        { name: 'host', label: 'Animé par', type: 'text', defaultValue: 'Dr Lounes Bensid, radiologue, cofondateur d’Elliacare' },
+        { name: 'showUrl', label: 'Lien Spotify de l’émission', type: 'text', defaultValue: 'https://open.spotify.com/show/5HcecevdIxXfdsXTIg91Wf' },
+      ],
+    },
   ],
   hooks: { afterChange: [revalidateGlobal] },
 }

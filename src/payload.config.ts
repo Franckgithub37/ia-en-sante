@@ -108,6 +108,15 @@ export default buildConfig({
       void purge()
       setInterval(purge, 24 * 60 * 60 * 1000).unref()
     }
+    // Podcast : les 15 derniers épisodes, au démarrage puis chaque jour
+    if (process.env.NODE_ENV === 'production' || process.env.PODCAST_SYNC === 'true') {
+      const sync = () =>
+        import('./lib/podcast-sync')
+          .then(({ syncPodcast }) => syncPodcast(payload))
+          .catch((err) => payload.logger.error({ err, msg: 'Synchronisation du podcast' }))
+      setTimeout(sync, 5000).unref()
+      setInterval(sync, 24 * 60 * 60 * 1000).unref()
+    }
     // Premier démarrage : contenus de départ et premier administrateur
     if (process.env.SEED_ON_INIT === 'true') {
       const { totalDocs } = await payload.count({ collection: 'users' })

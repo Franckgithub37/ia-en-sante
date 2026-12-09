@@ -584,9 +584,20 @@ export interface Masterclass {
  */
 export interface Episode {
   id: number;
-  number: number;
+  /**
+   * Ex. https://open.spotify.com/episode/… : le titre, la date, la durée et le numéro se remplissent à l’enregistrement.
+   */
+  spotifyUrl?: string | null;
+  /**
+   * Laissé vide : numéro suivant.
+   */
+  number?: number | null;
+  /**
+   * Laissé vide : repris de Spotify.
+   */
   title: string;
-  summary: string;
+  summary?: string | null;
+  showNotes?: string | null;
   guestName?: string | null;
   guestRole?: string | null;
   cover?: (number | null) | Media;
@@ -615,6 +626,7 @@ export interface Episode {
   audience?: string | null;
   durationMinutes?: number | null;
   publishedAt?: string | null;
+  guid?: string | null;
   comingSoon?: boolean | null;
   professions?: (number | Profession)[] | null;
   meta?: {
@@ -1150,9 +1162,11 @@ export interface MasterclassesSelect<T extends boolean = true> {
  * via the `definition` "episodes_select".
  */
 export interface EpisodesSelect<T extends boolean = true> {
+  spotifyUrl?: T;
   number?: T;
   title?: T;
   summary?: T;
+  showNotes?: T;
   guestName?: T;
   guestRole?: T;
   cover?: T;
@@ -1164,6 +1178,7 @@ export interface EpisodesSelect<T extends boolean = true> {
   audience?: T;
   durationMinutes?: T;
   publishedAt?: T;
+  guid?: T;
   comingSoon?: T;
   professions?: T;
   meta?:
@@ -1518,6 +1533,11 @@ export interface Setting {
     text?: string | null;
     url?: string | null;
   };
+  podcast?: {
+    title?: string | null;
+    host?: string | null;
+    showUrl?: string | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1591,6 +1611,13 @@ export interface SettingsSelect<T extends boolean = true> {
     | {
         text?: T;
         url?: T;
+      };
+  podcast?:
+    | T
+    | {
+        title?: T;
+        host?: T;
+        showUrl?: T;
       };
   updatedAt?: T;
   createdAt?: T;

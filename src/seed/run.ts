@@ -7,7 +7,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import type { Payload } from 'payload'
 import { convertMarkdownToLexical, editorConfigFactory } from '@payloadcms/richtext-lexical'
-import { PROFESSIONS_SEED, PAGES_SEED, ARTICLES_SEED, VIDEOS_SEED, EPISODES_SEED } from './content'
+import { PROFESSIONS_SEED, PAGES_SEED, ARTICLES_SEED, VIDEOS_SEED } from './content'
 
 async function md(payload: Payload, markdown: string) {
   const editorConfig = await editorConfigFactory.default({ config: payload.config })
@@ -169,15 +169,7 @@ export async function seed(payload: Payload) {
     })
   }
 
-  // 8. Épisodes annoncés
-  for (const e of EPISODES_SEED) {
-    if (await exists(payload, 'episodes', e.slug)) continue
-    await payload.create({
-      collection: 'episodes',
-      context: ctx,
-      data: { number: e.number, title: e.title, slug: e.slug, summary: e.summary, audience: e.audience, comingSoon: true, professions: e.professions.map((s) => profIds[s]).filter(Boolean), _status: 'published' },
-    })
-  }
+  // Podcast : rempli par la synchronisation du flux Spotify (src/lib/podcast-sync.ts)
 
   payload.logger.info('Données de départ en place.')
 }

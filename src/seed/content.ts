@@ -186,13 +186,6 @@ export const VIDEOS_SEED = [
   { slug: 'preparer-une-reunion-de-service', title: 'Préparer une réunion de service à partir de ses notes', audience: 'Hôpital et cadres', description: 'De vos notes à un ordre du jour et un compte rendu, en quelques minutes.', alt: 'Une cadre de santé prépare une réunion', professions: ['cadres-de-sante'] },
 ]
 
-export const EPISODES_SEED = [
-  { number: 1, slug: 'scribe-en-consultation', title: 'Scribe en consultation : ce que ça change vraiment', summary: 'Un généraliste raconte ses premiers mois avec un scribe : ce qu’il a gardé, ce qu’il a abandonné.', audience: 'Médecine générale', professions: ['medecins-generalistes'] },
-  { number: 2, slug: 'ia-tournee-infirmiere-liberale', title: 'L’IA dans la tournée d’une infirmière libérale', summary: 'Transmissions, administratif, éducation : une infirmière libérale partage ses usages.', audience: 'Infirmiers', professions: ['infirmiers-liberaux'] },
-  { number: 3, slug: 'ia-en-officine', title: 'Au comptoir : l’IA en officine', summary: 'Fiches conseil, veille, entretiens : ce qui marche en pharmacie.', audience: 'Pharmacie', professions: ['pharmaciens'] },
-  { number: 4, slug: 'preparer-un-staff', title: 'Préparer un staff sans y passer sa soirée', summary: 'Une cadre de santé explique comment elle prépare ses réunions avec l’IA.', audience: 'Hôpital et cadres', professions: ['cadres-de-sante'] },
-]
-
 export const PAGES_SEED = [
   {
     slug: 'charte',
