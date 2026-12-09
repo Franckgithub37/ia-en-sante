@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
-import { PRACTICES, PROFESSIONS, REGIONS } from '../../lib/constants'
+import { PRACTICES, PROFESSIONS, REGIONS, INTERESTS } from '../../lib/constants'
 
 const api = async (path: string, init: RequestInit = {}) => {
   const res = await fetch(path, { credentials: 'include', headers: { 'Content-Type': 'application/json' }, ...init })
@@ -46,7 +46,7 @@ export function SignupForm({ email, metier, next }: { email?: string; metier?: s
         profession: f.get('profession'),
         practice: f.get('practice') || undefined,
         region: f.get('region') || undefined,
-        newsletter: Boolean(f.get('newsletter')),
+        interests: f.getAll('interests').map(String),
         consentActivity: Boolean(f.get('consentActivity')),
         source: typeof document !== 'undefined' ? document.referrer.slice(0, 200) || 'direct' : 'direct',
       }
@@ -123,10 +123,16 @@ export function SignupForm({ email, metier, next }: { email?: string; metier?: s
           J’accepte la <a href="/charte" target="_blank">charte</a> et les <a href="/regles-du-forum" target="_blank">règles du forum</a>, dont la règle d’or : aucune donnée de patient.
         </span>
       </label>
-      <label className="check">
-        <input type="checkbox" name="newsletter" value="1" defaultChecked />
-        <span>Je reçois la lettre hebdomadaire (désinscription en un clic).</span>
-      </label>
+      <fieldset className="opts">
+        <legend>Ce que je reçois par e-mail</legend>
+        <p className="hint">Les nouveautés sont envoyées aux membres inscrits uniquement. Cochez ce qui vous intéresse, modifiable à tout moment depuis votre compte.</p>
+        {INTERESTS.map((o) => (
+          <label className="check" key={o.value}>
+            <input type="checkbox" name="interests" value={o.value} defaultChecked />
+            <span>{o.label}</span>
+          </label>
+        ))}
+      </fieldset>
       <label className="check">
         <input type="checkbox" name="consentActivity" value="1" />
         <span>
@@ -269,7 +275,7 @@ type Me = {
   specialty?: string | null
   practice?: string | null
   region?: string | null
-  newsletter?: boolean | null
+  interests?: string[] | null
   consentActivity?: boolean | null
 }
 
@@ -288,7 +294,7 @@ export function AccountForm({ me }: { me: Me }) {
           specialty: f.get('specialty') || null,
           practice: f.get('practice') || null,
           region: f.get('region') || null,
-          newsletter: Boolean(f.get('newsletter')),
+          interests: f.getAll('interests').map(String),
           consentActivity: Boolean(f.get('consentActivity')),
         }),
       })
@@ -349,10 +355,15 @@ export function AccountForm({ me }: { me: Me }) {
           </select>
         </label>
       </div>
-      <label className="check">
-        <input type="checkbox" name="newsletter" value="1" defaultChecked={Boolean(me.newsletter)} />
-        <span>Je reçois la lettre hebdomadaire.</span>
-      </label>
+      <fieldset className="opts">
+        <legend>Ce que je reçois par e-mail</legend>
+        {INTERESTS.map((o) => (
+          <label className="check" key={o.value}>
+            <input type="checkbox" name="interests" value={o.value} defaultChecked={Boolean(me.interests?.includes(o.value))} />
+            <span>{o.label}</span>
+          </label>
+        ))}
+      </fieldset>
       <label className="check">
         <input type="checkbox" name="consentActivity" value="1" defaultChecked={Boolean(me.consentActivity)} />
         <span>J’accepte la mesure de mon activité sur la plateforme (pages consultées, temps passé).</span>

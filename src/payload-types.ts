@@ -78,6 +78,7 @@ export interface Config {
     media: Media;
     members: Member;
     activity: Activity;
+    newsletters: Newsletter;
     users: User;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
@@ -97,6 +98,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     members: MembersSelect<false> | MembersSelect<true>;
     activity: ActivitySelect<false> | ActivitySelect<true>;
+    newsletters: NewslettersSelect<false> | NewslettersSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
@@ -739,6 +741,13 @@ export interface Member {
    */
   forumUsername?: string | null;
   acceptedCharterAt?: string | null;
+  /**
+   * Repris dans HubSpot (propriété « Envois souhaités ») pour cibler les campagnes.
+   */
+  interests?: ('actualites' | 'videos' | 'podcast' | 'masterclass' | 'bancs')[] | null;
+  /**
+   * Calculé à partir des envois souhaités.
+   */
   newsletter?: boolean | null;
   /**
    * Sans ce consentement, aucune donnée d’activité n’est enregistrée pour ce membre (il reste compté dans les chiffres globaux anonymes).
@@ -782,6 +791,52 @@ export interface Activity {
   seconds?: number | null;
   referrer?: string | null;
   device?: ('ordinateur' | 'mobile' | 'tablette') | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Composez la lettre, prévisualisez-la, envoyez-vous un test, puis envoyez-la aux membres.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "newsletters".
+ */
+export interface Newsletter {
+  id: number;
+  subject: string;
+  preheader?: string | null;
+  headline?: string | null;
+  intro?: string | null;
+  articles?: (number | Article)[] | null;
+  video?: (number | null) | Video;
+  episode?: (number | null) | Episode;
+  tool?: (number | null) | Tool;
+  masterclass?: (number | null) | Masterclass;
+  tip?: string | null;
+  forumTitle?: string | null;
+  forumUrl?: string | null;
+  audienceInterests?: ('actualites' | 'videos' | 'podcast' | 'masterclass' | 'bancs')[] | null;
+  audienceProfessions?:
+    | (
+        | 'medecin-generaliste'
+        | 'medecin-specialiste'
+        | 'infirmier-liberal'
+        | 'infirmier-hospitalier'
+        | 'ipa'
+        | 'pharmacien'
+        | 'kinesitherapeute'
+        | 'sage-femme'
+        | 'paramedical'
+        | 'cadre-de-sante'
+        | 'biologie'
+        | 'direction'
+        | 'etudiant'
+        | 'autre'
+      )[]
+    | null;
+  status?: ('draft' | 'sending' | 'sent') | null;
+  sentAt?: string | null;
+  recipientsCount?: number | null;
+  failedCount?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -940,6 +995,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'activity';
         value: number | Activity;
+      } | null)
+    | ({
+        relationTo: 'newsletters';
+        value: number | Newsletter;
       } | null)
     | ({
         relationTo: 'users';
@@ -1326,6 +1385,7 @@ export interface MembersSelect<T extends boolean = true> {
   region?: T;
   forumUsername?: T;
   acceptedCharterAt?: T;
+  interests?: T;
   newsletter?: T;
   consentActivity?: T;
   lastSeenAt?: T;
@@ -1361,6 +1421,32 @@ export interface ActivitySelect<T extends boolean = true> {
   seconds?: T;
   referrer?: T;
   device?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "newsletters_select".
+ */
+export interface NewslettersSelect<T extends boolean = true> {
+  subject?: T;
+  preheader?: T;
+  headline?: T;
+  intro?: T;
+  articles?: T;
+  video?: T;
+  episode?: T;
+  tool?: T;
+  masterclass?: T;
+  tip?: T;
+  forumTitle?: T;
+  forumUrl?: T;
+  audienceInterests?: T;
+  audienceProfessions?: T;
+  status?: T;
+  sentAt?: T;
+  recipientsCount?: T;
+  failedCount?: T;
   updatedAt?: T;
   createdAt?: T;
 }

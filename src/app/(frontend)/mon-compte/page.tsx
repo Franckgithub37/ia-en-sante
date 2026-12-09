@@ -31,7 +31,7 @@ export default async function AccountPage() {
                 specialty: me.specialty,
                 practice: me.practice,
                 region: me.region,
-                newsletter: me.newsletter,
+                interests: (me.interests as string[] | null) ?? [],
                 consentActivity: me.consentActivity,
               }}
             />

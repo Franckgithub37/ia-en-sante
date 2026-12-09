@@ -680,3 +680,10 @@ a.st:hover,a.st:focus-visible{background:var(--ink);color:var(--bone);border-col
 .wl-acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 .wall .b2{color:var(--bone)}
 .wall .wl-note{margin-top:16px;font-size:13.5px;color:#AEB8C9}
+
+/* inscription : envois souhaités */
+.opts{border:2px solid rgba(10,31,68,.18);padding:16px 18px 8px;margin:6px 0 4px}
+.opts legend{padding:0 8px;font:800 20px/1 var(--disp);text-transform:uppercase;letter-spacing:.03em;color:var(--ink)}
+.opts .hint{margin:0 0 10px;font-size:14px;color:#44516A}
+.opts .check{margin-bottom:8px}
+.joinlead{font:600 clamp(18px,1.4vw,21px)/1.45 var(--body);color:var(--ink);margin-bottom:22px;max-width:46ch}

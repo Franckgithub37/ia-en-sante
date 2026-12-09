@@ -14,6 +14,7 @@ import { Articles } from './collections/Articles'
 import { Episodes } from './collections/Episodes'
 import { Masterclasses } from './collections/Masterclasses'
 import { Media } from './collections/Media'
+import { Newsletters } from './collections/Newsletters'
 import { Members } from './collections/Members'
 import { Pages } from './collections/Pages'
 import { Professions } from './collections/Professions'
@@ -57,7 +58,7 @@ export default buildConfig({
   cookiePrefix: 'iaes',
   csrf: [siteURL],
   cors: [siteURL],
-  collections: [Articles, Tools, Videos, Masterclasses, Episodes, Professions, Pages, Media, Members, Activity, Users],
+  collections: [Articles, Tools, Videos, Masterclasses, Episodes, Professions, Pages, Media, Members, Activity, Newsletters, Users],
   globals: [Home, Settings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',

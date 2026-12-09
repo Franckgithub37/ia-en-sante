@@ -1,7 +1,8 @@
 import type { CollectionConfig, Where } from 'payload'
 import { hasRole, isMember, isStaff } from '../access'
-import { PRACTICES, PROFESSIONS, REGIONS, labelOf } from '../lib/constants'
-import { submitToHubspot } from '../lib/hubspot'
+import { INTERESTS, PRACTICES, PROFESSIONS, REGIONS, labelOf } from '../lib/constants'
+import { eraseMember, syncMember, upsertMembers } from '../lib/hubspot'
+import { verifyUnsubscribe } from '../lib/newsletter'
 import { memberActivity } from '../lib/stats'
 
 const emailVerification = Boolean(process.env.SMTP_HOST)
@@ -98,7 +99,15 @@ export const Members: CollectionConfig = {
       label: 'Consentements',
       fields: [
         { name: 'acceptedCharterAt', label: 'Charte acceptée le', type: 'date', admin: { readOnly: true }, access: { update: () => false } },
-        { name: 'newsletter', label: 'Accepte la lettre hebdomadaire', type: 'checkbox', defaultValue: false },
+        {
+          name: 'interests',
+          label: 'Envois souhaités par e-mail',
+          type: 'select',
+          hasMany: true,
+          options: INTERESTS.map((o) => ({ ...o })),
+          admin: { description: 'Repris dans HubSpot (propriété « Envois souhaités ») pour cibler les campagnes.' },
+        },
+        { name: 'newsletter', label: 'Reçoit au moins un envoi', type: 'checkbox', defaultValue: false, admin: { readOnly: true, description: 'Calculé à partir des envois souhaités.' } },
         {
           name: 'consentActivity',
           label: 'Accepte la mesure de son activité sur la plateforme',
@@ -136,13 +145,18 @@ export const Members: CollectionConfig = {
   ],
   hooks: {
     afterDelete: [
-      async ({ id, req }) => {
-        // Droit à l'effacement : l'historique d'activité part avec le compte
+      async ({ id, doc, req }) => {
+        // Droit à l'effacement : l'historique d'activité part avec le compte, le contact HubSpot aussi
         await req.payload.delete({ collection: 'activity', where: { member: { equals: id } }, overrideAccess: true }).catch(() => null)
+        if (doc?.email) await eraseMember(doc.email, req.payload.logger)
       },
     ],
     beforeChange: [
       ({ data, operation }) => {
+        if (Array.isArray(data.interests)) data.interests = [...new Set(data.interests)].filter((v) => INTERESTS.some((i) => i.value === v))
+        // Compatibilité : une ancienne case « lettre » cochée vaut abonnement aux actualités
+        if (operation === 'create' && !data.interests?.length && data.newsletter) data.interests = ['actualites']
+        if (Array.isArray(data.interests)) data.newsletter = data.interests.length > 0
         if (operation === 'create') {
           data.acceptedCharterAt = new Date().toISOString()
           data.lastSeenAt = new Date().toISOString()
@@ -151,28 +165,37 @@ export const Members: CollectionConfig = {
       },
     ],
     afterChange: [
-      async ({ doc, operation, req }) => {
-        if (operation !== 'create' || req.context?.skipHubspot) return doc
-        const mode = await submitToHubspot(
+      async ({ doc, previousDoc, operation, req }) => {
+        if (req.context?.skipHubspot) return doc
+        const watched = ['email', 'firstName', 'lastName', 'profession', 'practice', 'region', 'interests', 'status']
+        const changed = operation === 'create' || watched.some((k) => JSON.stringify(doc[k]) !== JSON.stringify(previousDoc?.[k]))
+        if (!changed) return doc
+        const interestsChanged = operation === 'create' || JSON.stringify(doc.interests ?? []) !== JSON.stringify(previousDoc?.interests ?? [])
+        const ok = await syncMember(
           {
             email: doc.email,
             firstName: doc.firstName,
             lastName: doc.lastName,
-            profession: labelOf(PROFESSIONS, doc.profession),
+            profession: doc.profession,
             practice: doc.practice,
             region: doc.region,
-            newsletter: doc.newsletter,
-            pageUri: `${site()}/rejoindre`,
+            interests: doc.interests,
+            status: doc.status,
+            createdAt: doc.createdAt,
+            lastSeenAt: doc.lastSeenAt,
+            source: doc.source,
           },
           req.payload.logger,
+          interestsChanged,
         )
-        if (mode) {
+        if (ok) {
           await req.payload.update({
             collection: 'members',
             id: doc.id,
             data: { hubspotSyncedAt: new Date().toISOString() },
             context: { skipHubspot: true },
             overrideAccess: true,
+            req,
           })
         }
         return doc
@@ -180,6 +203,50 @@ export const Members: CollectionConfig = {
     ],
   },
   endpoints: [
+    {
+      // POST /api/members/unsubscribe?m=ID&t=JETON : désinscription en un clic (lien des e-mails)
+      path: '/unsubscribe',
+      method: 'post',
+      handler: async (req) => {
+        const q = req.query as Record<string, string | undefined>
+        let m = q.m
+        let t = q.t
+        if (!m || !t) {
+          const body = await req.formData?.().catch(() => null)
+          m ||= body?.get('m')?.toString()
+          t ||= body?.get('t')?.toString()
+        }
+        if (!m || !t || !verifyUnsubscribe(m, t)) return Response.json({ error: 'Lien de désinscription invalide' }, { status: 400 })
+        await req.payload.update({ collection: 'members', id: m, data: { interests: [] }, overrideAccess: true }).catch(() => null)
+        return Response.json({ ok: true })
+      },
+    },
+    {
+      // POST /api/members/hubspot-sync : envoie tous les membres à HubSpot (rattrapage, administrateur)
+      path: '/hubspot-sync',
+      method: 'post',
+      handler: async (req) => {
+        if (!hasRole(req.user, 'admin')) return Response.json({ error: 'Accès refusé' }, { status: 403 })
+        const all = await req.payload.find({ collection: 'members', limit: 0, pagination: false, depth: 0, overrideAccess: true })
+        const n = await upsertMembers(
+          all.docs.map((m) => ({
+            email: m.email,
+            firstName: m.firstName,
+            lastName: m.lastName,
+            profession: m.profession,
+            practice: m.practice,
+            region: m.region,
+            interests: m.interests as string[] | null,
+            status: m.status,
+            createdAt: m.createdAt,
+            lastSeenAt: m.lastSeenAt,
+            source: m.source,
+          })),
+          req.payload.logger,
+        )
+        return Response.json({ members: all.docs.length, synced: n })
+      },
+    },
     {
       // Export Excel (CSV ; séparateur point-virgule, compatible Excel français)
       path: '/export',
@@ -192,18 +259,19 @@ export const Members: CollectionConfig = {
         if (q.region) (where.and as Where[]).push({ region: { equals: q.region } })
         if (q.since) (where.and as Where[]).push({ createdAt: { greater_than_equal: q.since } })
         if (q.newsletter === '1') (where.and as Where[]).push({ newsletter: { equals: true } })
+        if (q.interest) (where.and as Where[]).push({ interests: { contains: q.interest } })
         const { docs } = await req.payload.find({ collection: 'members', where, limit: 100000, pagination: false, depth: 0, overrideAccess: true })
         const activity = await memberActivity(req.payload, 30)
         const header = [
           'Email', 'Prénom', 'Nom', 'Métier', 'Spécialité', 'Mode d’exercice', 'Région', 'Inscrit le', 'Dernière visite',
-          'Visites 30 j', 'Temps 30 j (min)', 'Lettre', 'Mesure d’activité acceptée', 'Statut',
+          'Visites 30 j', 'Temps 30 j (min)', 'Envois souhaités', 'Mesure d’activité acceptée', 'Statut',
         ]
         const rows = docs.map((m) => {
           const a = activity.get(String(m.id))
           return [
             m.email, m.firstName, m.lastName, labelOf(PROFESSIONS, m.profession), m.specialty, labelOf(PRACTICES, m.practice),
             m.region, m.createdAt?.slice(0, 10), m.lastSeenAt?.slice(0, 10), a?.views ?? 0, a ? Math.round(a.seconds / 60) : 0,
-            m.newsletter ? 'oui' : 'non', m.consentActivity ? 'oui' : 'non', m.status,
+            (m.interests ?? []).map((v) => labelOf(INTERESTS, v)).join(', '), m.consentActivity ? 'oui' : 'non', m.status,
           ].map(csvCell).join(';')
         })
         const body = '﻿' + [header.map(csvCell).join(';'), ...rows].join('\r\n')

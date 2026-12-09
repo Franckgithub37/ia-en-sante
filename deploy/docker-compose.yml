@@ -80,7 +80,7 @@ services:
       - traefik.http.middlewares.iaes-headers.headers.stsIncludeSubdomains=true
       - traefik.http.middlewares.iaes-headers.headers.contentTypeNosniff=true
       - traefik.http.middlewares.iaes-headers.headers.referrerPolicy=strict-origin-when-cross-origin
-      - traefik.http.middlewares.iaes-headers.headers.frameDeny=true
+      - traefik.http.middlewares.iaes-headers.headers.customFrameOptionsValue=SAMEORIGIN
       # Redirection permanente des autres adresses (www, .com) vers le site principal
       - traefik.http.routers.iaes-alias.rule=Host(`www.${SITE_HOST:-ia-en-sante.fr}`) || Host(`${ALIAS_HOST:-ia-en-sante.com}`) || Host(`www.${ALIAS_HOST:-ia-en-sante.com}`)
       - traefik.http.routers.iaes-alias.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}

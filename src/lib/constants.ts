@@ -49,6 +49,15 @@ export const REGIONS = [
   'Autre',
 ].map((r) => ({ label: r, value: r }))
 
+/** Contenus qu'un membre peut recevoir par e-mail (repris dans HubSpot, propriété iaes_interets). */
+export const INTERESTS = [
+  { label: 'Actualités et lettre News IA', value: 'actualites' },
+  { label: 'Nouvelles vidéos d’astuces', value: 'videos' },
+  { label: 'Nouveaux épisodes du podcast', value: 'podcast' },
+  { label: 'Masterclass : annonces et replays', value: 'masterclass' },
+  { label: 'Nouveaux bancs d’essai', value: 'bancs' },
+] as const
+
 export const TOOL_CATEGORIES = [
   { label: 'Scribes et dictée', value: 'scribes' },
   { label: 'Assistants généralistes', value: 'assistants' },
