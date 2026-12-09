@@ -1,10 +1,9 @@
 #!/bin/sh
 # Branche le forum sur les comptes du site (DiscourseConnect) et pose les réglages de départ.
-# Usage, sur le serveur, après le premier « ./launcher rebuild app » :
-#   DISCOURSE_CONNECT_SECRET=... sh configurer-sso.sh
-# Le secret est le même que celui du fichier /opt/ia-en-sante/.env. Il n'est écrit nulle part ailleurs.
+# Usage, sur le serveur, après le premier « ./launcher rebuild app » : sh configurer-sso.sh
+# Le secret est lu dans le volume du site (généré au premier lancement). Il n'est écrit nulle part ailleurs.
 set -eu
-: "${DISCOURSE_CONNECT_SECRET:?Renseigner DISCOURSE_CONNECT_SECRET}"
+DISCOURSE_CONNECT_SECRET=$(docker run --rm -v ia-en-sante_secrets:/s:ro alpine cat /s/discourse)
 SITE="${SITE_URL:-https://ia-en-sante.fr}"
 docker exec -e DCS="$DISCOURSE_CONNECT_SECRET" -e RAILS_ENV=production -u discourse -w /var/www/discourse app \
   bundle exec rails runner "

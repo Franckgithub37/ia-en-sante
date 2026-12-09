@@ -1,20 +1,43 @@
 # Site IA en santé sur le VPS (KVM 2, Ubuntu 24.04, Docker + Traefik).
-# Lancement : docker compose --env-file .env up -d   (depuis /opt/ia-en-sante)
 # Traefik tourne déjà sur le serveur (modèle Hostinger, en mode réseau « host ») : il joint
 # les conteneurs par leur adresse sur le réseau du projet. Résolveur de certificats : letsencrypt.
+#
+# Les secrets (base de données, Payload, forum) sont générés sur le serveur au premier lancement,
+# dans le volume « secrets ». Ils ne transitent ni par le dépôt, ni par le fichier .env.
+# Lire un secret : docker run --rm -v ia-en-sante_secrets:/s alpine cat /s/discourse
 
 name: ia-en-sante
 
 services:
+  secrets:
+    image: alpine:3.20
+    restart: "no"
+    volumes:
+      - secrets:/s
+    command:
+      - /bin/sh
+      - -c
+      - |
+        umask 077
+        for n in pg payload discourse; do
+          [ -s /s/$$n ] || head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > /s/$$n
+        done
+        chmod 444 /s/*
+        echo "Secrets prêts"
+
   db:
     image: postgres:16-alpine
     restart: unless-stopped
+    depends_on:
+      secrets:
+        condition: service_completed_successfully
     environment:
       POSTGRES_DB: iaensante
       POSTGRES_USER: iaensante
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant}
+      POSTGRES_PASSWORD_FILE: /run/s/pg
     volumes:
       - db:/var/lib/postgresql/data
+      - secrets:/run/s:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U iaensante -d iaensante"]
       interval: 10s
@@ -29,10 +52,18 @@ services:
         condition: service_healthy
     env_file: .env
     environment:
-      DATABASE_URL: postgres://iaensante:${POSTGRES_PASSWORD}@db:5432/iaensante
       MEDIA_DIR: /app/media
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        export DATABASE_URL="postgres://iaensante:$$(cat /run/s/pg)@db:5432/iaensante"
+        export PAYLOAD_SECRET="$$(cat /run/s/payload)"
+        export DISCOURSE_CONNECT_SECRET="$$(cat /run/s/discourse)"
+        exec node server.js
     volumes:
       - media:/app/media
+      - secrets:/run/s:ro
     networks: [interne]
     labels:
       - traefik.enable=true
@@ -57,25 +88,39 @@ services:
       - traefik.http.middlewares.iaes-canon.redirectregex.replacement=https://${SITE_HOST:-ia-en-sante.fr}/$${1}
       - traefik.http.middlewares.iaes-canon.redirectregex.permanent=true
 
-  # Sauvegarde quotidienne de la base et des médias, 14 jours gardés sur le serveur.
-  # Une copie hors serveur (vers le VPS n8n) est décrite dans le README.
+  # Sauvegarde quotidienne de la base et des médias, 14 jours gardés sur le serveur
+  # (dossier backups/ à côté de ce fichier). Copie hors serveur : voir le README.
   backup:
     image: postgres:16-alpine
     restart: unless-stopped
-    depends_on: [db]
+    depends_on:
+      db:
+        condition: service_healthy
     environment:
-      PGPASSWORD: ${POSTGRES_PASSWORD}
       KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
     volumes:
       - ./backups:/backups
       - media:/media:ro
-      - ./scripts/backup.sh:/backup.sh:ro
-    entrypoint: ["/bin/sh", "-c", "while true; do /bin/sh /backup.sh; sleep 86400; done"]
+      - secrets:/run/s:ro
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        export PGPASSWORD="$$(cat /run/s/pg)"
+        while true; do
+          d=$$(date +%Y%m%d-%H%M)
+          pg_dump -h db -U iaensante -d iaensante -Fc -f /backups/base-$$d.dump \
+            && tar -czf /backups/medias-$$d.tar.gz -C /media . \
+            && find /backups -type f -mtime +$${KEEP_DAYS} -delete \
+            && echo "Sauvegarde $$d terminée"
+          sleep 86400
+        done
     networks: [interne]
 
 volumes:
   db:
   media:
+  secrets:
 
 networks:
   interne:

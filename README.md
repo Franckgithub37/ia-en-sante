@@ -58,10 +58,9 @@ Secrets du dépôt, pour le déploiement automatique : `VPS_HOST`, `VPS_USER`, `
 ### 2. Serveur
 
 ```sh
-mkdir -p /opt/ia-en-sante/scripts && cd /opt/ia-en-sante
-# copier deploy/docker-compose.yml, deploy/scripts/backup.sh et deploy/.env.example (renommé .env, droits 600)
-echo <jeton GitHub read:packages> | docker login ghcr.io -u Franckgithub37 --password-stdin
-docker compose --env-file .env up -d
+docker login ghcr.io -u Franckgithub37        # coller le jeton GitHub read:packages à l'invite
+# Projet Docker « ia-en-sante » créé depuis hPanel (gestionnaire Docker) ou par l'API Hostinger :
+# contenu = deploy/docker-compose.yml, variables = deploy/.env.example rempli (aucun secret dedans)
 ```
 
 Au premier démarrage (`SEED_ON_INIT=true`), le site applique les migrations et crée les contenus de départ. Sans `SEED_ADMIN_*`, ouvrir `/admin` dès la mise en ligne pour créer le premier administrateur (le premier arrivé le devient). Repasser ensuite `SEED_ON_INIT=false`.
@@ -72,7 +71,7 @@ Au premier démarrage (`SEED_ON_INIT=true`), le site applique les migrations et 
 git clone https://github.com/discourse/discourse_docker.git /var/discourse
 cp deploy/discourse/app.yml /var/discourse/containers/app.yml   # compléter les valeurs <...>
 cd /var/discourse && ./launcher rebuild app
-DISCOURSE_CONNECT_SECRET=<même valeur que dans .env> sh deploy/discourse/configurer-sso.sh
+sh deploy/discourse/configurer-sso.sh          # lit le secret généré sur le serveur
 ```
 
 ### 4. Noms de domaine (GoDaddy)
@@ -93,10 +92,10 @@ DISCOURSE_CONNECT_SECRET=<même valeur que dans .env> sh deploy/discourse/config
 
 ### Sauvegardes
 
-Le service `backup` fait chaque jour un `pg_dump` et une archive des médias dans `/opt/ia-en-sante/backups` (14 jours gardés). Copie hors serveur à prévoir vers le VPS n8n (rsync par clé SSH dédiée).
+Le service `backup` fait chaque jour un `pg_dump` et une archive des médias dans le dossier `backups/` du projet (`/docker/ia-en-sante/backups`, 14 jours gardés). Les secrets sont générés sur le serveur au premier lancement (volume `ia-en-sante_secrets`). Copie hors serveur à prévoir vers le VPS n8n (rsync par clé SSH dédiée).
 
 Restauration : `docker compose exec -T db pg_restore -U iaensante -d iaensante --clean < backups/base-AAAAMMJJ-HHMM.dump`
 
 ## Variables d'environnement
 
-La liste complète, commentée, est dans [deploy/.env.example](deploy/.env.example). Aucun secret dans le dépôt : `.env` est ignoré par git.
+La liste complète, commentée, est dans [deploy/.env.example](deploy/.env.example). Aucun secret dans le dépôt ni dans `.env` : ils sont générés sur le serveur.
