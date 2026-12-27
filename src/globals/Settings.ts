@@ -42,7 +42,7 @@ export const Settings: GlobalConfig = {
     },
     {
       name: 'elliacare',
-      label: 'Encart Elliacare (discret, bas de page)',
+      label: 'Encart Elliacare (bas de page)',
       type: 'group',
       fields: [
         { name: 'text', label: 'Texte', type: 'textarea', defaultValue: 'Pour aller plus loin, Elliacare propose des formations courtes à l’IA, conçues par et pour les soignants. Organisme certifié Qualiopi.' },

@@ -106,7 +106,9 @@ export function PageHead({
   lead,
   crumbs,
   children,
+  className,
 }: {
+  className?: string
   kicker?: React.ReactNode
   title: string
   em?: string
@@ -115,7 +117,7 @@ export function PageHead({
   children?: React.ReactNode
 }) {
   return (
-    <header className="phead">
+    <header className={className ? `phead ${className}` : 'phead'}>
       {crumbs && crumbs.length > 0 && (
         <nav className="crumbs" aria-label="Fil d’Ariane">
           <ol>

@@ -1,5 +1,6 @@
 import React from 'react'
 import { Arrow, Mark } from './ui'
+import { FormationBand } from './Formation'
 
 const RUBRIQUES = [
   { n: '01', href: '/bancs-essai', label: 'Bancs d’essai', short: 'Bancs d’essai' },
@@ -135,29 +136,9 @@ export function Footer({
   publisher?: { name?: string | null; address?: string | null } | null
   loggedIn: boolean
 }) {
-  const url = elliacare?.url || 'https://www.elliacare.com'
   return (
     <>
-      <aside className="ec t-white" id="elliacare" aria-label="Se former avec Elliacare">
-        <div className="w">
-          <div className="l">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/img/elliacare.png" alt="Elliacare" width={110} height={44} loading="lazy" />
-            <p>{elliacare?.text}</p>
-          </div>
-          <nav aria-label="Formations Elliacare">
-            <a href={url} rel="noopener">
-              Micro-modules d’1 h 30
-            </a>
-            <a href={url} rel="noopener">
-              Formations DPC en classe virtuelle
-            </a>
-            <a href={url} rel="noopener">
-              Établissements et conseil
-            </a>
-          </nav>
-        </div>
-      </aside>
+      <FormationBand text={elliacare?.text} url={elliacare?.url} />
       <footer>
         <div className="wm" id="wm" aria-hidden="true">
           IA en sant<b>é</b>
