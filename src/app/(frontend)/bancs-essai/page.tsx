@@ -6,6 +6,7 @@ import { frDate, listTools, mediaSrc } from '../../../lib/payload'
 import { breadcrumbLd, pageMeta } from '../../../lib/seo'
 
 export const metadata: Metadata = pageMeta({
+  short: 'Bancs d’essai des outils d’IA en santé',
   title: 'Bancs d’essai des outils d’IA en santé : scribes, dictée, assistants',
   description:
     'Quel outil d’IA pour quelle tâche de soin ? Scribes médicaux, dictée, assistants, recherche bibliographique : chaque outil passe la même grille, testé par des soignants, sans lien avec les éditeurs.',

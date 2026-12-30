@@ -8,7 +8,8 @@ import { DEFAULT_FAQ, DEFAULT_STATS, DEFAULT_UNE, FORUM_ROOMS, MARQUEE_JOBS, SIX
 import { frDate, getHome, listArticles, listEpisodes, listMasterclasses, listProfessions, listVideos, mediaSrc, siteUrl } from '../../lib/payload'
 
 export const metadata: Metadata = {
-  title: { absolute: 'IA en santé - la communauté francophone des soignants autour de l’IA' },
+  title: { absolute: 'IA en santé : la communauté francophone des soignants' },
+  description: 'Information, bancs d’essai, vidéos d’astuces, masterclass, podcast et forum sur l’IA en santé : la communauté francophone gratuite, par et pour les soignants.',
   alternates: { canonical: '/' },
 }
 
@@ -56,8 +57,12 @@ export default async function HomePage() {
         <div className="media" aria-hidden="true">
           <div className="kb">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/img/hero.jpg" alt="" width={1536} height={1024} id="heroimg" fetchPriority="high" />
-            <video id="herovid" muted loop playsInline preload="none" poster="/img/hero.jpg" data-hd="/media-site/hero-1080.mp4" data-sd="/media-site/hero-720.mp4" />
+            <picture style={{ display: 'contents' }}>
+              <source media="(max-width: 700px)" type="image/webp" srcSet="/img/hero-960.webp" />
+              <source type="image/webp" srcSet="/img/hero.webp" />
+              <img src="/img/hero.jpg" alt="" width={1536} height={1024} id="heroimg" fetchPriority="high" />
+            </picture>
+            <video id="herovid" muted loop playsInline preload="none" poster="/img/hero.webp" data-hd="/media-site/hero-1080.mp4" data-sd="/media-site/hero-720.mp4" />
           </div>
         </div>
         <p className="kick">{home?.kicker ?? 'La première communauté francophone'}</p>

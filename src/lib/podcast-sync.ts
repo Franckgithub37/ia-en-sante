@@ -155,6 +155,13 @@ export async function syncPodcast(payload: Payload) {
       _status: 'published' as const,
     }
     if (existing.docs[0]) {
+      // Rien de nouveau : ne pas réécrire la fiche, sa date de mise à jour doit rester vraie (plan du site)
+      const old = existing.docs[0] as unknown as Record<string, unknown>
+      const val = (k: string, v: unknown) => (k === 'publishedAt' && v ? new Date(v as string).getTime() : (v ?? null))
+      if (Object.entries(data).every(([k, v]) => val(k, old[k]) === val(k, v))) {
+        keep.add(Number(existing.docs[0].id))
+        continue
+      }
       const doc = await payload.update({ collection: 'episodes', id: existing.docs[0].id, data: data as never, overrideAccess: true, context: ctx })
       keep.add(Number(doc.id))
       updated++
@@ -170,10 +177,8 @@ export async function syncPodcast(payload: Payload) {
     }
   }
 
-  // Seuls les 15 derniers épisodes restent sur le site
-  const others = await payload.find({ collection: 'episodes', where: { id: { not_in: [...keep] } }, limit: 500, depth: 0, overrideAccess: true, draft: true })
-  for (const d of others.docs) await payload.delete({ collection: 'episodes', id: d.id, overrideAccess: true })
-
-  payload.logger.info(`Podcast synchronisé : ${created} ajouté(s), ${updated} mis à jour, ${others.docs.length} retiré(s).`)
-  return { created, updated, removed: others.docs.length, total: keep.size }
+  // Le site n'affiche que les 15 derniers (limite de la page Podcast) ; les pages plus anciennes
+  // restent en ligne pour ne pas casser les adresses déjà connues de Google.
+  payload.logger.info(`Podcast synchronisé : ${created} ajouté(s), ${updated} mis à jour.`)
+  return { created, updated, total: keep.size }
 }

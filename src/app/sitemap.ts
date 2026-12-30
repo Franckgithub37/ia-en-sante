@@ -1,36 +1,41 @@
 import type { MetadataRoute } from 'next'
-import { getClient, siteUrl } from '../lib/payload'
+import { getClient, mediaSrc, siteUrl } from '../lib/payload'
 
 export const dynamic = 'force-dynamic'
-export const revalidate = 3600
 
+type Row = { slug?: string; updatedAt: string; isExample?: boolean; comingSoon?: boolean; startsAt?: string; replayUrl?: string; cover?: unknown }
+
+/** Seules les pages avec un vrai contenu : ni exemples, ni vidéos « bientôt », ni masterclass sans date, ni pages légales. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl()
-  const statics: MetadataRoute.Sitemap = ['', '/bancs-essai', '/videos', '/actualites', '/masterclass', '/podcast', '/metiers', '/forum', '/rejoindre', '/plan-du-site'].map((p) => ({
-    url: `${base}${p}`,
-    changeFrequency: p === '' || p === '/actualites' ? 'daily' : 'weekly',
-    priority: p === '' ? 1 : 0.8,
-  }))
+  const page = (p: string, lastModified?: string) => ({ url: `${base}${p}`, ...(lastModified ? { lastModified } : {}) })
+  const plain = ['/bancs-essai', '/videos', '/masterclass', '/metiers', '/forum', '/rejoindre', '/charte'].map((p) => page(p))
   try {
     const payload = await getClient()
-    const pub = { _status: { equals: 'published' } } as const
-    const grab = async (collection: 'articles' | 'tools' | 'videos' | 'masterclasses' | 'episodes' | 'professions' | 'pages', prefix: string, where: object = pub) => {
-      const { docs } = await payload.find({ collection, where: where as never, limit: 5000, depth: 0, pagination: false, select: { slug: true, updatedAt: true, isExample: true } as never })
-      return (docs as { slug?: string; updatedAt: string; isExample?: boolean }[])
+    const grab = async (collection: 'articles' | 'tools' | 'videos' | 'masterclasses' | 'episodes' | 'professions', prefix: string) => {
+      const where = collection === 'professions' ? {} : { _status: { equals: 'published' } }
+      const { docs } = await payload.find({ collection, where: where as never, limit: 5000, depth: collection === 'articles' ? 1 : 0, pagination: false })
+      return (docs as unknown as Row[])
         .filter((d) => d.slug && !d.isExample)
-        .map((d) => ({ url: `${base}${prefix}/${d.slug}`, lastModified: d.updatedAt, changeFrequency: 'monthly' as const, priority: prefix === '/metiers' ? 0.9 : 0.7 }))
+        .filter((d) => collection !== 'videos' || !d.comingSoon)
+        .filter((d) => collection !== 'masterclasses' || d.startsAt || d.replayUrl)
+        .map((d) => {
+          const img = collection === 'articles' ? mediaSrc(d.cover, 'wide') : null
+          const src = img ? (img.src.startsWith('http') ? img.src : `${base}${img.src}`) : null
+          return { ...page(`${prefix}/${d.slug}`, d.updatedAt), ...(src ? { images: [src] } : {}) }
+        })
     }
-    const lists = await Promise.all([
-      grab('professions', '/metiers', {}),
+    const [profs, articles, tools, videos, masterclasses, episodes] = await Promise.all([
+      grab('professions', '/metiers'),
       grab('articles', '/actualites'),
       grab('tools', '/bancs-essai'),
       grab('videos', '/videos'),
       grab('masterclasses', '/masterclass'),
       grab('episodes', '/podcast'),
-      grab('pages', ''),
     ])
-    return [...statics, ...lists.flat()]
+    const last = (rows: { lastModified?: string }[]) => rows.map((r) => r.lastModified ?? '').sort().at(-1) || undefined
+    return [page('', last([...articles, ...episodes])), page('/actualites', last(articles)), page('/podcast', last(episodes)), ...plain, ...profs, ...articles, ...tools, ...videos, ...masterclasses, ...episodes]
   } catch {
-    return statics
+    return [page(''), page('/actualites'), page('/podcast'), ...plain]
   }
 }

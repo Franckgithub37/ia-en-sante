@@ -1,5 +1,6 @@
 'use client'
 
+import { track } from '../../lib/analytics'
 import React, { useState } from 'react'
 import { PRACTICES, PROFESSIONS, REGIONS, INTERESTS } from '../../lib/constants'
 
@@ -51,6 +52,7 @@ export function SignupForm({ email, metier, next }: { email?: string; metier?: s
         source: typeof document !== 'undefined' ? document.referrer.slice(0, 200) || 'direct' : 'direct',
       }
       const created = await api('/api/members', { method: 'POST', body: JSON.stringify(body) })
+      track('sign_up', { method: 'email', metier: String(body.profession ?? '') })
       try {
         await api('/api/members/login', { method: 'POST', body: JSON.stringify({ email: body.email, password: body.password }) })
         window.location.href = safeNext(next)
@@ -162,6 +164,7 @@ export function LoginForm({ next }: { next?: string }) {
     setMsg('')
     try {
       await api('/api/members/login', { method: 'POST', body: JSON.stringify({ email: String(f.get('email')).trim().toLowerCase(), password: f.get('password') }) })
+      track('login', { method: 'email' })
       window.location.href = safeNext(next)
     } catch (err) {
       setMsg((err as Error).message)

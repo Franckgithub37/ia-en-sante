@@ -9,6 +9,11 @@ const dirname = path.dirname(__filename)
 const nextConfig: NextConfig = {
   output: 'standalone',
   poweredByHeader: false,
+  // Fichiers fixes du site : gardés en cache par le navigateur (vitesse, Core Web Vitals)
+  headers: async () => [
+    { source: '/fonts/:f*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
+    { source: '/:d(img|media-site)/:f*', headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000' }] },
+  ],
   images: {
     localPatterns: [
       {

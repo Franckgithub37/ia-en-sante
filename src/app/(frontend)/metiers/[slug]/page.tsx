@@ -12,7 +12,7 @@ type P = Promise<{ slug: string }>
 export async function generateMetadata({ params }: { params: P }): Promise<Metadata> {
   const p = await getProfession((await params).slug)
   if (!p) return {}
-  return pageMeta({ title: p.headline, description: p.intro, path: `/metiers/${p.slug}`, doc: p })
+  return pageMeta({ title: p.headline, short: p.headline.length > 65 ? p.headline.split(' : ')[0] + ' : usages et outils' : undefined, description: p.intro, path: `/metiers/${p.slug}`, doc: p })
 }
 
 export default async function ProfessionPage({ params }: { params: P }) {

@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { GA4_ID, cleanUrl, isMeasured, track } from '../../lib/analytics'
 
 /**
  * Bandeau de consentement (recommandations CNIL) :
@@ -45,8 +46,8 @@ const inject = (id: string, src: string) => {
 }
 
 function apply(c: Choice) {
-  const gtm = process.env.NEXT_PUBLIC_GTM_ID
-  const ga4 = process.env.NEXT_PUBLIC_GA4_ID
+  const gtm = isMeasured() ? process.env.NEXT_PUBLIC_GTM_ID : ''
+  const ga4 = isMeasured() ? GA4_ID : ''
   const hs = process.env.NEXT_PUBLIC_HUBSPOT_PORTAL_ID
   window.dataLayer = window.dataLayer || []
   window.gtag = window.gtag || function gtag() { window.dataLayer!.push(arguments) } // eslint-disable-line prefer-rest-params
@@ -56,14 +57,32 @@ function apply(c: Choice) {
     ad_user_data: 'denied',
     ad_personalization: 'denied',
   })
+  ;(window as unknown as { __iaesAudience?: boolean }).__iaesAudience = c.analytics && Boolean(gtm || ga4)
   if (c.analytics) {
     if (gtm) {
       window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' })
       inject('gtm', `https://www.googletagmanager.com/gtm.js?id=${gtm}`)
     } else if (ga4) {
-      inject('ga4', `https://www.googletagmanager.com/gtag/js?id=${ga4}`)
+      // Adresses nettoyées avant tout envoi : ni e-mail, ni jeton de compte
+      // (Google relit la barre d'adresse : l'e-mail en est donc retiré, pas seulement du réglage)
+      const here = new URL(window.location.href)
+      if (here.searchParams.has('email')) {
+        here.searchParams.delete('email')
+        window.history.replaceState(window.history.state, '', here)
+      }
+      const page_location = cleanUrl(window.location.href)
+      const page_referrer = cleanUrl(document.referrer)
       window.gtag('js', new Date())
-      window.gtag('config', ga4, { anonymize_ip: true })
+      window.gtag('set', { page_location, page_referrer })
+      window.gtag('config', ga4, {
+        page_location,
+        page_referrer,
+        allow_google_signals: false,
+        allow_ad_personalization_signals: false,
+        cookie_expires: 60 * 60 * 24 * 390, // 13 mois, sans prolongation (CNIL)
+        cookie_update: false,
+      })
+      inject('ga4', `https://www.googletagmanager.com/gtag/js?id=${ga4}`)
     }
   }
   if (c.marketing && hs) inject('hs-script-loader', `https://${process.env.NEXT_PUBLIC_HUBSPOT_SCRIPT_HOST || 'js-eu1.hs-scripts.com'}/${hs}.js`)
@@ -89,8 +108,25 @@ export function Consent() {
       setDetails(true)
       setOpen(true)
     }
+    const onClick = (e: Event) => {
+      const a = (e.target as Element)?.closest?.('a[href]') as HTMLAnchorElement | null
+      if (a && /(^|\.)elliacare\.com$/.test(a.hostname)) track('clic_elliacare', { lien: a.textContent?.trim().slice(0, 60), page: window.location.pathname })
+    }
+    const onPlay = (e: Event) => {
+      const v = e.target as HTMLVideoElement
+      if (v.tagName === 'VIDEO' && v.controls && !v.dataset.lu) {
+        v.dataset.lu = '1'
+        track('lecture_video', { page: window.location.pathname })
+      }
+    }
     document.addEventListener('click', reopen)
-    return () => document.removeEventListener('click', reopen)
+    document.addEventListener('click', onClick)
+    document.addEventListener('play', onPlay, true)
+    return () => {
+      document.removeEventListener('click', reopen)
+      document.removeEventListener('click', onClick)
+      document.removeEventListener('play', onPlay, true)
+    }
   }, [])
 
   const save = useCallback((c: Omit<Choice, 'at'>) => {

@@ -11,7 +11,7 @@ type P = Promise<{ slug: string }>
 export async function generateMetadata({ params }: { params: P }): Promise<Metadata> {
   const p = await getPage((await params).slug)
   if (!p) return {}
-  return pageMeta({ title: p.title, description: p.intro, path: `/${p.slug}`, doc: p })
+  return pageMeta({ title: p.title, description: p.intro || `${p.title} du site IA en santé, la communauté francophone des soignants autour de l’intelligence artificielle, animée par Elliacare.`, path: `/${p.slug}`, doc: p })
 }
 
 export default async function SimplePage({ params }: { params: P }) {

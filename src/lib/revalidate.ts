@@ -1,4 +1,5 @@
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, GlobalAfterChangeHook } from 'payload'
+import { pingIndexNow } from './indexnow'
 
 /**
  * Rafraîchit les pages du site quand un contenu change dans l'administration.
@@ -16,9 +17,11 @@ const refresh = async (paths: string[]) => {
 
 export const revalidateCollection =
   (base: string): CollectionAfterChangeHook =>
-  async ({ doc, req }) => {
+  async ({ doc, req, previousDoc }) => {
     if (req.context?.skipRevalidate) return doc
     await refresh(['/', base, doc?.slug ? `${base}/${doc.slug}` : base, '/sitemap.xml'])
+    // Page publiée, ou modifiée alors qu'elle est en ligne (les brouillons ne sont pas signalés)
+    if (doc?.slug && doc._status === 'published' && !doc.isExample && !doc.comingSoon && previousDoc?.updatedAt !== doc.updatedAt) pingIndexNow([`${base}/${doc.slug}`, base])
     return doc
   }
 

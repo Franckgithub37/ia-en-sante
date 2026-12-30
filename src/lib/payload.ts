@@ -5,7 +5,7 @@ import type { Article, Episode, Masterclass, Media, Profession, Tool, Video } fr
 
 export const getClient = cache(async () => getPayload({ config }))
 
-export const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '')
+export { siteUrl } from './payload-url'
 export const forumUrl = () => (process.env.NEXT_PUBLIC_FORUM_URL || '').replace(/\/$/, '')
 
 const published: Where = { _status: { equals: 'published' } }

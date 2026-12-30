@@ -6,6 +6,7 @@ import { Consent } from '../../components/site/Consent'
 import { Effects } from '../../components/site/Effects'
 import { Tracker } from '../../components/site/Tracker'
 import { JsonLd } from '../../components/site/ui'
+import { ROBOTS } from '../../lib/seo'
 import { getClient, getSettings, listProfessions, siteUrl } from '../../lib/payload'
 import './site.css'
 
@@ -24,6 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
     twitter: { card: 'summary_large_image' },
     icons: { icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }, { url: '/favicon.ico', sizes: '32x32' }], apple: '/apple-touch-icon.png' },
     verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,
+    robots: ROBOTS,
     formatDetection: { telephone: false },
   }
 }
@@ -50,6 +52,7 @@ export default async function FrontLayout({ children }: { children: React.ReactN
         <script dangerouslySetInnerHTML={{ __html: boot }} />
         <link rel="preload" href="/fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossOrigin="" />
         <link rel="preload" href="/fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossOrigin="" />
+        <link rel="alternate" type="application/rss+xml" title="IA en santé - Actualités" href="/actualites/rss.xml" />
         <JsonLd
           data={{
             '@context': 'https://schema.org',
@@ -68,9 +71,9 @@ export default async function FrontLayout({ children }: { children: React.ReactN
                 '@id': `${url}/#org`,
                 name: 'IA en santé',
                 url,
-                logo: `${url}/apple-touch-icon.png`,
+                logo: `${url}/icon-512.png`,
                 parentOrganization: { '@type': 'Organization', name: settings?.publisher?.name ?? 'Elliacare SAS', url: 'https://www.elliacare.com' },
-                sameAs: (settings?.social ?? []).map((s) => s.url),
+                sameAs: settings?.social?.length ? settings.social.map((s) => s.url) : undefined,
               },
             ],
           }}

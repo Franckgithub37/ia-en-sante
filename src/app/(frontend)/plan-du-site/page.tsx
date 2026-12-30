@@ -1,15 +1,16 @@
 import type { Metadata } from 'next'
 import React from 'react'
-import { PageHead } from '../../../components/site/ui'
-import { listArticles, listProfessions, listTools } from '../../../lib/payload'
-import { pageMeta } from '../../../lib/seo'
+import { JsonLd, PageHead } from '../../../components/site/ui'
+import { listArticles, listEpisodes, listProfessions, listTools } from '../../../lib/payload'
+import { breadcrumbLd, pageMeta } from '../../../lib/seo'
 
-export const metadata: Metadata = pageMeta({ title: 'Plan du site', path: '/plan-du-site' })
+export const metadata: Metadata = pageMeta({ title: 'Plan du site', description: 'Toutes les pages du site IA en santé : rubriques, guides par métier, bancs d’essai, actualités, épisodes du podcast et informations légales.', path: '/plan-du-site' })
 
 export default async function SitemapPage() {
-  const [profs, tools, arts] = await Promise.all([listProfessions(), listTools(undefined, 200), listArticles({ limit: 50 })])
+  const [profs, tools, arts, eps] = await Promise.all([listProfessions(), listTools(undefined, 200), listArticles({ limit: 200 }), listEpisodes(undefined, 500)])
   return (
     <>
+      <JsonLd data={breadcrumbLd([{ name: 'Plan du site', path: '/plan-du-site' }])} />
       <PageHead title="Plan du site" crumbs={[{ label: 'Plan du site' }]} />
       <section className="pbody">
         <div className="plan">
@@ -34,8 +35,12 @@ export default async function SitemapPage() {
             <ul>{tools.map((t) => <li key={t.id}><a href={`/bancs-essai/${t.slug}`}>{t.name}</a></li>)}</ul>
           </div>
           <div>
-            <h2>Actualités récentes</h2>
+            <h2>Actualités</h2>
             <ul>{(arts.docs as { id: number; slug?: string | null; title: string }[]).map((a) => <li key={a.id}><a href={`/actualites/${a.slug}`}>{a.title}</a></li>)}</ul>
+          </div>
+          <div>
+            <h2>Podcast</h2>
+            <ul>{eps.map((e) => <li key={e.id}><a href={`/podcast/${e.slug}`}>{e.title}</a></li>)}</ul>
           </div>
           <div>
             <h2>Informations</h2>

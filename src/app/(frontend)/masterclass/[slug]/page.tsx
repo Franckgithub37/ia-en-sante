@@ -14,7 +14,7 @@ type P = Promise<{ slug: string }>
 export async function generateMetadata({ params }: { params: P }): Promise<Metadata> {
   const m = await getMasterclass((await params).slug)
   if (!m) return {}
-  return pageMeta({ title: `Masterclass : ${m.title}`, description: m.summary, path: `/masterclass/${m.slug}`, doc: m, image: m.cover })
+  return pageMeta({ title: `Masterclass : ${m.title}`, short: m.title, description: m.summary, path: `/masterclass/${m.slug}`, doc: m, image: m.cover, noindex: !m.startsAt && !m.replayUrl })
 }
 
 export default async function MasterclassPage({ params }: { params: P }) {

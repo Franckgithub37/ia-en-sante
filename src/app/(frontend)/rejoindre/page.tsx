@@ -2,9 +2,9 @@ import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import React from 'react'
 import { SignupForm } from '../../../components/site/AuthForms'
-import { PageHead } from '../../../components/site/ui'
+import { JsonLd, PageHead } from '../../../components/site/ui'
 import { getMember } from '../../../lib/member'
-import { pageMeta } from '../../../lib/seo'
+import { breadcrumbLd, pageMeta } from '../../../lib/seo'
 
 export const metadata: Metadata = pageMeta({
   title: 'Rejoindre la communauté IA en santé (gratuit)',
@@ -19,6 +19,7 @@ export default async function JoinPage({ searchParams }: { searchParams: SP }) {
   if (await getMember()) redirect(suite && suite.startsWith('/') && !suite.startsWith('//') && !suite.startsWith('/\\') ? suite : '/mon-compte')
   return (
     <>
+      <JsonLd data={breadcrumbLd([{ name: 'Rejoindre', path: '/rejoindre' }])} />
       <PageHead kicker="Rejoindre" title="Votre place est gratuite." em="Il ne manque que vous." crumbs={[{ label: 'Rejoindre' }]} />
       <section className="pbody tint" data-no-dock="">
         <div className="formpage">

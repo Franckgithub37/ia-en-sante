@@ -9,6 +9,7 @@ import { breadcrumbLd, pageMeta } from '../../../lib/seo'
 import { SPOTIFY_SHOW_URL, spotifyId } from '../../../lib/spotify'
 
 export const metadata: Metadata = pageMeta({
+  short: 'Podcast Santé et IA pour les soignants',
   title: 'Podcast Santé et IA : l’innovation médicale décryptée pour les soignants',
   description:
     'Le podcast Santé et IA d’Elliacare : une annonce, un outil ou une notion d’IA en santé expliqués aux soignants, avec les sources. Les 15 derniers épisodes, à écouter ici.',

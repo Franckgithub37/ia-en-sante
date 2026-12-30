@@ -14,7 +14,7 @@ type P = Promise<{ slug: string }>
 export async function generateMetadata({ params }: { params: P }): Promise<Metadata> {
   const v = await getVideo((await params).slug)
   if (!v) return {}
-  return pageMeta({ title: v.title, description: v.description, path: `/videos/${v.slug}`, doc: v, image: v.poster })
+  return pageMeta({ title: v.title, description: v.description, path: `/videos/${v.slug}`, doc: v, image: v.poster, noindex: Boolean(v.comingSoon) })
 }
 
 export default async function VideoPage({ params }: { params: P }) {

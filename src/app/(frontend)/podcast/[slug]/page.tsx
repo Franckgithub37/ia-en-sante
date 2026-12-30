@@ -15,7 +15,7 @@ type P = Promise<{ slug: string }>
 export async function generateMetadata({ params }: { params: P }): Promise<Metadata> {
   const e = await getEpisode((await params).slug)
   if (!e) return {}
-  return pageMeta({ title: `Podcast Santé et IA, épisode ${e.number} : ${e.title}`, description: e.summary ?? undefined, path: `/podcast/${e.slug}`, doc: e, image: e.cover })
+  return pageMeta({ title: `Podcast Santé et IA, épisode ${e.number} : ${e.title}`, short: e.title, description: e.summary ?? undefined, path: `/podcast/${e.slug}`, doc: e, image: e.cover })
 }
 
 /** Texte brut avec liens cliquables. */

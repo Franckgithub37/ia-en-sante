@@ -5,6 +5,7 @@ import { frDate, listMasterclasses, mediaSrc } from '../../../lib/payload'
 import { breadcrumbLd, pageMeta } from '../../../lib/seo'
 
 export const metadata: Metadata = pageMeta({
+  short: 'Masterclass IA en santé gratuites et replays',
   title: 'Masterclass IA en santé gratuites, en direct et en replay',
   description: 'Une heure avec un soignant qui utilise l’IA au quotidien : en direct pour poser vos questions, puis en replay pour les membres de la communauté.',
   path: '/masterclass',

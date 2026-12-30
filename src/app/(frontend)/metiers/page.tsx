@@ -5,6 +5,7 @@ import { listProfessions } from '../../../lib/payload'
 import { breadcrumbLd, pageMeta } from '../../../lib/seo'
 
 export const metadata: Metadata = pageMeta({
+  short: 'L’IA en santé par métier : guides et outils',
   title: 'L’IA en santé par métier : médecins, infirmiers, pharmaciens, cadres',
   description: 'Un guide par métier de santé : cas d’usage concrets de l’IA, outils testés, vidéos d’astuces et discussions entre pairs.',
   path: '/metiers',

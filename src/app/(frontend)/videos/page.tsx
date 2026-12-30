@@ -5,6 +5,7 @@ import { listVideos, mediaSrc } from '../../../lib/payload'
 import { breadcrumbLd, pageMeta } from '../../../lib/seo'
 
 export const metadata: Metadata = pageMeta({
+  short: 'Vidéos d’astuces IA pour les soignants',
   title: 'Vidéos d’astuces IA pour les soignants, en 2 à 3 minutes',
   description: 'Une astuce d’IA en santé par vidéo, en deux à trois minutes, filmée par des soignants et applicable dans la journée : dictée, courriers, synthèses, données identifiantes.',
   path: '/videos',

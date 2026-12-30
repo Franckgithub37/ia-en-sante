@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
+import { track } from '../../lib/analytics'
 
 /**
  * Lecteur Spotify intégré, chargé seulement au clic : rien n'est demandé à Spotify
@@ -23,7 +24,7 @@ export function SpotifyPlayer({ id, title, compact = false }: { id: string; titl
     )
   return (
     <div className={`spot${compact ? ' compact' : ''}`}>
-      <button type="button" className="play" onClick={() => setOn(true)} aria-label={`Écouter ici : ${title}`}>
+      <button type="button" className="play" onClick={() => { setOn(true); track('lecture_podcast', { episode: title.slice(0, 100) }) }} aria-label={`Écouter ici : ${title}`}>
         <span className="pi" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="22" height="22">
             <path d="M7 4.5v15l12.5-7.5z" fill="currentColor" />
